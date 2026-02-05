@@ -1,0 +1,101 @@
+---
+title: "Report analysis - PART 4"
+output:
+  html_document:
+    df_print: paged
+  pdf_document: default
+header-includes: "\\usepackage[export]{adjustbox}\n\\let\\includegraphicsbak\\includegraphics\n\\renewcommand*{\\includegraphics}[2][]{\\includegraphicsbak[frame,#1]{#2}}
+  \n"
+---
+
+```{r include=FALSE}
+
+library(readxl)
+
+samplesheet <- as.data.frame(read_xlsx(file.path(dir_gen,"output/Tables/Final_samplesheet_CaseCtrl.xlsx")))
+
+```
+
+## FINAL SAMPLESHET OVERVIEW
+
+### Sex
+```{r, echo=FALSE, message=FALSE}
+print(table(samplesheet$Sex))
+```
+
+### Case-Control status
+```{r, echo=FALSE, message=FALSE}
+print(table(samplesheet$Case_Control))
+```
+
+### MDD status
+```{r, echo=FALSE, message=FALSE}
+print(table(samplesheet$Case_Control, samplesheet$MDD))
+```
+
+### Case-Control status by MDD status 
+```{r, echo=FALSE, message=FALSE}
+print(table(samplesheet$Case_Control, samplesheet$MDD))
+```
+
+### Age
+
+```{r, echo=FALSE, message=FALSE}
+print(paste0("Minimum age: ", min(samplesheet$Age)))
+print(paste0("Maximum age: ", max(samplesheet$Age)))
+print(paste0("Median age: ", median(samplesheet$Age)))
+print(paste0("Mean age: ", round(mean(samplesheet$Age), 3)))
+print(paste0("sd age: ", round(sd(samplesheet$Age), 3)))
+print(paste0("IQR age: ", IQR(samplesheet$Age)))
+```
+
+### Ancestry
+```{r, echo=FALSE, message=FALSE}
+print(table(samplesheet$Ancestry))
+```
+
+
+## QQ plots
+
+### MODEL 1
+```{r, out.width="400px", out.height="400px", message=FALSE, echo=FALSE}
+knitr::include_graphics(file.path(dir_gen,"output/Figures/MODEL1/QQplot_MODEL1.pdf"))
+
+  lambda_m1 <- fread(paste0(dir_gen,"output/RData/MODEL1/MODEL1_lambda.txt"))
+  print(paste0("lambda model 1: ", lambda_m1$x))
+```
+
+### MODEL 2
+```{r, out.width="400px", out.height="400px", message=FALSE, echo=FALSE}
+knitr::include_graphics(file.path(dir_gen,"output/Figures/MODEL2/QQplot_MODEL2.pdf"))
+
+  lambda_m2 <- fread(paste0(dir_gen,"output/RData/MODEL2/MODEL2_lambda.txt"))
+  print(paste0("lambda model 2: ", lambda_m2$x))
+```
+
+### MODEL 3
+```{r, out.width="400px", out.height="400px", message=FALSE, echo=FALSE}
+if (nrow(samplesheet[samplesheet$MDD == "no" & samplesheet$Case_Control == "Case",]) >= 30 &
+    nrow(samplesheet[samplesheet$MDD == "no" & samplesheet$Case_Control == "Ctrl",]) >= 30){
+  knitr::include_graphics(file.path(dir_gen,"output/Figures/MODEL3/QQplot_MODEL3.pdf"))
+  
+  lambda_m3 <- fread(paste0(dir_gen,"output/RData/MODEL3/MODEL3_lambda.txt"))
+  print(paste0("lambda model 3: ", lambda_m3$x))
+}
+```
+
+
+## VIF (TEST FOR MULTI-COLINEARITY) - BEFORE EXCLUSION
+
+```{r, message=FALSE, echo=FALSE}
+vif_BEFORE <- readxl::read_xlsx(file.path(dir_gen, "output/Tables/VIF_before_PC_exclusion.xlsx"))
+knitr::kable(vif_BEFORE)
+```
+
+
+## VIF (TEST FOR MULTI-COLINEARITY) - AFTER EXCLUSION
+
+```{r, message=FALSE, echo=FALSE}
+vif_AFTER <- readxl::read_xlsx(file.path(dir_gen, "output/Tables/VIF_after_PC_exclusion.xlsx"))
+knitr::kable(vif_AFTER)
+```
